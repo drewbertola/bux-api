@@ -1,0 +1,31 @@
+name: Deploy Backend
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: [composer.lock]
+
+jobs:
+  deploy:
+    name: Pull + composer install on production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy
+        run: |
+          ssh -i ~/.ssh/deploy_key -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" '
+              set -e
+              cd /var/www/bux
+              git pull --ff-only origin master
+              composer install --no-dev --optimize-autoloader --no-interaction
+            '
