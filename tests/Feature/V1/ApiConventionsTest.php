@@ -47,3 +47,7 @@ test('the wrong verb on a v1 path is a 405', function () {
 
     $this->actingAs($user)->postJson("/api/v1/customers/{$customer->id}", [])->assertStatus(405);
 });
+
+it('returns 401 JSON for a guest even without an Accept header', function () {
+    $this->get('/api/v1/customers')->assertUnauthorized()->assertJson(['message' => 'Unauthenticated.']);
+});

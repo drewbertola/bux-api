@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api()->statefulApi();
         $middleware->api()->remove(ConvertEmptyStringsToNull::class);
         $middleware->append(StartSession::class);
+        // There is no login page to redirect to; a guest on an API URL gets a 401 even without an Accept header
+        $middleware->redirectGuestsTo(fn () => null);
         $middleware->alias([
             'require.password' => RequireCurrentPassword::class,
             'deprecated.route' => DeprecatedRoute::class,
